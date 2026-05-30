@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUTATION — Deliverable Tracker</title>
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --surface: #111111;
+    --surface2: #1A1A1A;
+    --surface3: #222222;
+    --border: #2A2A2A;
+    --border2: #333333;
+    --accent: #7B2FBE;
+    --accent-light: #9B4FDE;
+    --accent-dim: rgba(123,47,190,0.15);
+    --text: #F0F0F0;
+    --text-dim: #888888;
+    --text-muted: #555555;
+    --green: #22C55E;
+    --green-bg: rgba(34,197,94,0.12);
+    --red: #EF4444;
+    --red-bg: rgba(239,68,68,0.12);
+    --amber: #F59E0B;
+    --amber-bg: rgba(245,158,11,0.12);
+    --purple: #A855F7;
+    --purple-bg: rgba(168,85,247,0.12);
+    --grey: #6B7280;
+    --grey-bg: rgba(107,114,128,0.12);
+    --radius: 8px;
+    --radius-sm: 5px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 40px;
+  }
+
+  .login-logo {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .login-logo .wordmark {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--text);
+    display: block;
+  }
+
+  .login-logo .powered-by {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .login-title {
+    font-size: 14px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-bottom: 32px;
+    letter-spacing: 0.05em;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .form-group input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-login {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-login:hover { background: var(--accent-light); }
+  .btn-login:active { transform: scale(0.98); }
+
+  .login-error {
+    color: var(--red);
+    font-size: 13px;
+    text-align: center;
+    margin-top: 14px;
+    min-height: 20px;
+  }
+
+  /* ── APP SHELL ── */
+  #app { display: none; min-height: 100vh; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-wordmark {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--text);
+  }
+
+  .header-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border2);
+  }
+
+  .header-subtitle {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .role-badge {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  .role-badge.admin {
+    background: var(--accent-dim);
+    color: var(--accent-light);
+    border: 1px solid var(--accent);
+  }
+
+  .role-badge.client {
+    background: var(--grey-bg);
+    color: var(--grey);
+    border: 1px solid #333;
+  }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text-dim);
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    letter-spacing: 0.06em;
+  }
+
+  .btn-logout:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 48px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    font-weight: 700;
+  }
+
+  .section-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .section-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    margin-left: auto;
+    font-style: italic;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead {
+    background: var(--surface2);
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody tr:hover { background: var(--surface2); }
+
+  td {
+    padding: 14px 16px;
+    vertical-align: middle;
+  }
+
+  .td-name {
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .td-size {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .td-note {
+    font-size: 12px;
+    color: var(--text-dim);
+    max-width: 220px;
+  }
+
+  /* ── STATUS PILL ── */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: default;
+  }
+
+  .pill::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .pill.COMPLETE        { color: var(--green);  background: var(--green-bg); }
+  .pill.IN_PROGRESS     { color: var(--amber);  background: var(--amber-bg); }
+  .pill.BLOCKED         { color: var(--red);    background: var(--red-bg); }
+  .pill.DESIGN_DISCUSSION { color: var(--purple); background: var(--purple-bg); }
+  .pill.PENDING         { color: var(--grey);   background: var(--grey-bg); }
+
+  /* ── ADMIN STATUS SELECT ── */
+  .status-select-wrap {
+    position: relative;
+    display: inline-block;
+  }
+
+  .status-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .pill-btn {
+    cursor: pointer;
+    position: relative;
+    padding-right: 22px;
+  }
+
+  .pill-btn::after {
+    content: '▾';
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 9px;
+    opacity: 0.7;
+  }
+
+  .pill-btn:hover { filter: brightness(1.2); }
+
+  /* ── INLINE EDIT ── */
+  .inline-input {
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 12px;
+    padding: 6px 10px;
+    outline: none;
+    width: 100%;
+    min-width: 160px;
+    transition: border-color 0.2s;
+  }
+
+  .inline-input:focus { border-color: var(--accent); }
+
+  .link-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: var(--accent-light);
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-link:hover { background: rgba(123,47,190,0.28); }
+
+  .note-display {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-style: italic;
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .empty-dash { color: var(--text-muted); }
+
+  /* ── TICKETING SHOW TABS ── */
+  .show-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .show-tab {
+    padding: 7px 18px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+
+  .show-tab.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent-light);
+  }
+
+  .show-tab:hover:not(.active) {
+    border-color: var(--border2);
+    color: var(--text);
+  }
+
+  /* ── ADMIN NOTE CELL ── */
+  .note-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 160px;
+  }
+
+  /* ── SAVE INDICATOR ── */
+  .save-toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--green-bg);
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .save-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── STATUS DROPDOWN ── */
+  .status-dropdown-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+  }
+
+  .status-dropdown {
+    position: fixed;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 6px;
+    z-index: 201;
+    min-width: 180px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  .status-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background 0.15s;
+  }
+
+  .status-option:hover { background: var(--surface3); }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    header { padding: 0 16px; }
+    .header-subtitle { display: none; }
+    .header-divider { display: none; }
+    main { padding: 24px 12px 60px; }
+    th, td { padding: 10px 12px; }
+    .login-card { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="wordmark">MUTATION</span>
+      <span class="powered-by">Powered by Spectroxia</span>
+    </div>
+    <p class="login-title">Deliverable Tracker — Sign In</p>
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input type="text" id="username" autocomplete="username" placeholder="Enter username">
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password" placeholder="Enter password">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Sign In</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="header-left">
+      <span class="header-wordmark">MUTATION</span>
+      <div class="header-divider"></div>
+      <span class="header-subtitle">Powered by Spectroxia</span>
+    </div>
+    <div class="header-right">
+      <span class="role-badge" id="role-badge"></span>
+      <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </header>
+
+  <main id="main-content"></main>
+</div>
+
+<!-- SAVE TOAST -->
+<div class="save-toast" id="save-toast">Saved</div>
+
+<!-- STATUS DROPDOWN -->
+<div class="status-dropdown-overlay" id="dropdown-overlay" style="display:none" onclick="closeDropdown()"></div>
+<div class="status-dropdown" id="status-dropdown" style="display:none"></div>
+
+<script>
+// ── CREDENTIALS ──────────────────────────────────────────────────────────────
+const CREDS = {
+  ayan:     { password: 'spectroxia2026', role: 'admin' },
+  mutation: { password: 'mutation2026',  role: 'client' },
+};
+
+// ── STATUSES ─────────────────────────────────────────────────────────────────
+const STATUSES = ['COMPLETE','IN PROGRESS','BLOCKED','DESIGN DISCUSSION','PENDING'];
+
+const STATUS_META = {
+  'COMPLETE':          { key: 'COMPLETE',          color: '#22C55E' },
+  'IN PROGRESS':       { key: 'IN_PROGRESS',       color: '#F59E0B' },
+  'BLOCKED':           { key: 'BLOCKED',            color: '#EF4444' },
+  'DESIGN DISCUSSION': { key: 'DESIGN_DISCUSSION',  color: '#A855F7' },
+  'PENDING':           { key: 'PENDING',            color: '#6B7280' },
+};
+
+function pillClass(status) {
+  return status.replace(/ /g,'_');
+}
+
+// ── DEFAULT DATA ──────────────────────────────────────────────────────────────
+const DEFAULT_DATA = {
+  flyers: [
+    { id:'f1', name:'Artist Tour Flyer',      status:'COMPLETE',          size:'1350×1080', note:'', link:'' },
+    { id:'f2', name:'Show Flyer — Mumbai',    status:'BLOCKED',           size:'1350×1080', note:'', link:'' },
+    { id:'f3', name:'Show Flyer — City 2',    status:'BLOCKED',           size:'1350×1080', note:'', link:'' },
+    { id:'f4', name:'Artist Flyer — Mumbai',  status:'DESIGN DISCUSSION', size:'1350×1080', note:'', link:'' },
+    { id:'f5', name:'Artist Flyer — City 2',  status:'DESIGN DISCUSSION', size:'1350×1080', note:'', link:'' },
+  ],
+  ticketing: {
+    shows: ['Mumbai','City 2'],
+    rows: [
+      { id:'t1', platform:'Insider',          format:'Landscape 16:9', size:'1600×900'  },
+      { id:'t2', platform:'Insider',          format:'Portrait 3:4',   size:'900×1200'  },
+      { id:'t3', platform:'Zomato (no logos)',format:'Portrait',       size:'1056×1425' },
+      { id:'t4', platform:'Zomato (no logos)',format:'Landscape',      size:'1210×726'  },
+      { id:'t5', platform:'BMS (no logos)',   format:'Landscape',      size:'1280×640'  },
+      { id:'t6', platform:'BMS (no logos)',   format:'Portrait',       size:'500×750'   },
+    ],
+    // per-show state: ticketing.state[showIdx][rowId] = { status, note, link }
+    state: {
+      0: {
+        t1:{ status:'PENDING', note:'', link:'' },
+        t2:{ status:'PENDING', note:'', link:'' },
+        t3:{ status:'PENDING', note:'', link:'' },
+        t4:{ status:'PENDING', note:'', link:'' },
+        t5:{ status:'PENDING', note:'', link:'' },
+        t6:{ status:'PENDING', note:'', link:'' },
+      },
+      1: {
+        t1:{ status:'PENDING', note:'', link:'' },
+        t2:{ status:'PENDING', note:'', link:'' },
+        t3:{ status:'PENDING', note:'', link:'' },
+        t4:{ status:'PENDING', note:'', link:'' },
+        t5:{ status:'PENDING', note:'', link:'' },
+        t6:{ status:'PENDING', note:'', link:'' },
+      },
+    },
+  },
+  carousel: [
+    { id:'c1', name:'Normal',    status:'COMPLETE',    note:'8 sec loop + reverse = 24 sec', link:'' },
+    { id:'c2', name:'With Logo', status:'IN PROGRESS', note:'8 sec loop + reverse = 24 sec', link:'' },
+  ],
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentRole = null;
+let data = null;
+let activeShowIdx = 0;
+let pendingDropdown = null;
+
+function loadData() {
+  const saved = localStorage.getItem('mutation_tracker_data');
+  if (saved) {
+    try {
+      data = JSON.parse(saved);
+      // migrate: ensure ticketing.state has numeric keys
+    } catch(e) { data = JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+  } else {
+    data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+}
+
+function saveData() {
+  localStorage.setItem('mutation_tracker_data', JSON.stringify(data));
+  flashToast();
+}
+
+function flashToast() {
+  const t = document.getElementById('save-toast');
+  t.classList.add('show');
+  clearTimeout(flashToast._timer);
+  flashToast._timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ── AUTH ──────────────────────────────────────────────────────────────────────
+function doLogin() {
+  const u = document.getElementById('username').value.trim().toLowerCase();
+  const p = document.getElementById('password').value;
+  const err = document.getElementById('login-error');
+
+  if (CREDS[u] && CREDS[u].password === p) {
+    currentRole = CREDS[u].role;
+    localStorage.setItem('mutation_session', JSON.stringify({ user: u, role: currentRole }));
+    err.textContent = '';
+    showApp();
+  } else {
+    err.textContent = 'Invalid username or password.';
+    document.getElementById('password').value = '';
+  }
+}
+
+function doLogout() {
+  localStorage.removeItem('mutation_session');
+  currentRole = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+}
+
+function checkSession() {
+  const s = localStorage.getItem('mutation_session');
+  if (s) {
+    try {
+      const { role } = JSON.parse(s);
+      currentRole = role;
+      return true;
+    } catch(e) {}
+  }
+  return false;
+}
+
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('role-badge').textContent = currentRole === 'admin' ? 'Admin' : 'Client';
+  document.getElementById('role-badge').className = 'role-badge ' + currentRole;
+  renderAll();
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function renderAll() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = '';
+  main.appendChild(renderFlyers());
+  main.appendChild(renderTicketing());
+  main.appendChild(renderCarousel());
+}
+
+// FLYERS
+function renderFlyers() {
+  const sec = makeSec('Flyers', data.flyers.length + ' deliverables');
+
+  const wrap = document.createElement('div');
+  wrap.className = 'table-wrap';
+
+  const t = document.createElement('table');
+  t.innerHTML = `<thead><tr>
+    <th>Deliverable</th>
+    <th>Status</th>
+    <th>Size</th>
+    ${currentRole === 'admin' ? '<th>Note</th>' : ''}
+    <th>Link</th>
+  </tr></thead>`;
+
+  const tbody = document.createElement('tbody');
+  data.flyers.forEach(row => {
+    tbody.appendChild(makeRow({
+      section: 'flyers',
+      id: row.id,
+      cells: [
+        { cls:'td-name', text: row.name },
+      ],
+      status: row.status,
+      size: row.size,
+      note: row.note,
+      link: row.link,
+      onUpdate: (field, val) => {
+        const item = data.flyers.find(f => f.id === row.id);
+        item[field] = val;
+        saveData();
+        renderAll();
+      }
+    }));
+  });
+
+  t.appendChild(tbody);
+  wrap.appendChild(t);
+  sec.appendChild(wrap);
+  return sec;
+}
+
+// TICKETING
+function renderTicketing() {
+  const sec = makeSec('Ticketing', 'Per Show', 'Statuses are tracked independently per city');
+
+  // show tabs
+  const tabs = document.createElement('div');
+  tabs.className = 'show-tabs';
+  data.ticketing.shows.forEach((show, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'show-tab' + (i === activeShowIdx ? ' active' : '');
+    btn.textContent = show;
+    btn.onclick = () => { activeShowIdx = i; renderAll(); };
+    tabs.appendChild(btn);
+  });
+  sec.appendChild(tabs);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'table-wrap';
+
+  const t = document.createElement('table');
+  t.innerHTML = `<thead><tr>
+    <th>Platform</th>
+    <th>Format</th>
+    <th>Size</th>
+    <th>Status</th>
+    ${currentRole === 'admin' ? '<th>Note</th>' : ''}
+    <th>Link</th>
+  </tr></thead>`;
+
+  const tbody = document.createElement('tbody');
+  const showState = data.ticketing.state[activeShowIdx] || {};
+
+  data.ticketing.rows.forEach(row => {
+    const st = showState[row.id] || { status:'PENDING', note:'', link:'' };
+    const tr = document.createElement('tr');
+
+    // platform
+    const tdP = document.createElement('td');
+    tdP.className = 'td-name';
+    tdP.textContent = row.platform;
+    tr.appendChild(tdP);
+
+    // format
+    const tdF = document.createElement('td');
+    tdF.textContent = row.format;
+    tr.appendChild(tdF);
+
+    // size
+    const tdS = document.createElement('td');
+    tdS.className = 'td-size';
+    tdS.textContent = row.size;
+    tr.appendChild(tdS);
+
+    // status
+    const tdSt = document.createElement('td');
+    tdSt.appendChild(makeStatusCell(st.status, currentRole === 'admin', (val) => {
+      if (!data.ticketing.state[activeShowIdx]) data.ticketing.state[activeShowIdx] = {};
+      if (!data.ticketing.state[activeShowIdx][row.id]) data.ticketing.state[activeShowIdx][row.id] = { status:'PENDING', note:'', link:'' };
+      data.ticketing.state[activeShowIdx][row.id].status = val;
+      saveData(); renderAll();
+    }));
+    tr.appendChild(tdSt);
+
+    // note (admin only)
+    if (currentRole === 'admin') {
+      const tdN = document.createElement('td');
+      tdN.appendChild(makeNoteCell(st.note, (val) => {
+        if (!data.ticketing.state[activeShowIdx]) data.ticketing.state[activeShowIdx] = {};
+        if (!data.ticketing.state[activeShowIdx][row.id]) data.ticketing.state[activeShowIdx][row.id] = { status:'PENDING', note:'', link:'' };
+        data.ticketing.state[activeShowIdx][row.id].note = val;
+        saveData();
+      }));
+      tr.appendChild(tdN);
+    }
+
+    // link
+    const tdL = document.createElement('td');
+    tdL.appendChild(makeLinkCell(st.link, currentRole === 'admin', (val) => {
+      if (!data.ticketing.state[activeShowIdx]) data.ticketing.state[activeShowIdx] = {};
+      if (!data.ticketing.state[activeShowIdx][row.id]) data.ticketing.state[activeShowIdx][row.id] = { status:'PENDING', note:'', link:'' };
+      data.ticketing.state[activeShowIdx][row.id].link = val;
+      saveData();
+    }));
+    tr.appendChild(tdL);
+
+    tbody.appendChild(tr);
+  });
+
+  t.appendChild(tbody);
+  wrap.appendChild(t);
+  sec.appendChild(wrap);
+  return sec;
+}
+
+// CAROUSEL
+function renderCarousel() {
+  const sec = makeSec('Instagram Carousel Videos', data.carousel.length + ' deliverables');
+
+  const wrap = document.createElement('div');
+  wrap.className = 'table-wrap';
+
+  const t = document.createElement('table');
+  t.innerHTML = `<thead><tr>
+    <th>Deliverable</th>
+    <th>Status</th>
+    <th>Note</th>
+    <th>Link</th>
+  </tr></thead>`;
+
+  const tbody = document.createElement('tbody');
+  data.carousel.forEach(row => {
+    tbody.appendChild(makeRow({
+      section: 'carousel',
+      id: row.id,
+      cells: [
+        { cls:'td-name', text: row.name },
+      ],
+      status: row.status,
+      size: null,
+      note: row.note,
+      link: row.link,
+      noteAlwaysVisible: true,
+      onUpdate: (field, val) => {
+        const item = data.carousel.find(c => c.id === row.id);
+        item[field] = val;
+        saveData();
+        renderAll();
+      }
+    }));
+  });
+
+  t.appendChild(tbody);
+  wrap.appendChild(t);
+  sec.appendChild(wrap);
+  return sec;
+}
+
+// ── ROW BUILDER ──────────────────────────────────────────────────────────────
+function makeRow({ cells, status, size, note, link, onUpdate, noteAlwaysVisible }) {
+  const tr = document.createElement('tr');
+
+  cells.forEach(c => {
+    const td = document.createElement('td');
+    td.className = c.cls || '';
+    td.textContent = c.text;
+    tr.appendChild(td);
+  });
+
+  // status
+  const tdSt = document.createElement('td');
+  tdSt.appendChild(makeStatusCell(status, currentRole === 'admin', (val) => onUpdate('status', val)));
+  tr.appendChild(tdSt);
+
+  // size (optional)
+  if (size !== null && size !== undefined) {
+    const tdSz = document.createElement('td');
+    tdSz.className = 'td-size';
+    tdSz.textContent = size;
+    tr.appendChild(tdSz);
+  }
+
+  // note
+  const tdN = document.createElement('td');
+  if (currentRole === 'admin') {
+    tdN.appendChild(makeNoteCell(note, (val) => onUpdate('note', val)));
+  } else {
+    if (note) {
+      const span = document.createElement('span');
+      span.className = 'note-display';
+      span.title = note;
+      span.textContent = note;
+      tdN.appendChild(span);
+    } else {
+      tdN.innerHTML = '<span class="empty-dash">—</span>';
+    }
+  }
+  tr.appendChild(tdN);
+
+  // link
+  const tdL = document.createElement('td');
+  tdL.appendChild(makeLinkCell(link, currentRole === 'admin', (val) => onUpdate('link', val)));
+  tr.appendChild(tdL);
+
+  return tr;
+}
+
+// ── CELL BUILDERS ─────────────────────────────────────────────────────────────
+function makeStatusCell(status, editable, onChange) {
+  const wrap = document.createElement('span');
+
+  if (!editable) {
+    const pill = document.createElement('span');
+    pill.className = 'pill ' + pillClass(status);
+    pill.textContent = status;
+    wrap.appendChild(pill);
+    return wrap;
+  }
+
+  // editable pill button
+  const pill = document.createElement('span');
+  pill.className = 'pill pill-btn ' + pillClass(status);
+  pill.textContent = status;
+  pill.onclick = (e) => openDropdown(e, status, onChange);
+  wrap.appendChild(pill);
+  return wrap;
+}
+
+function makeNoteCell(note, onBlur) {
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = 'inline-input';
+  inp.value = note || '';
+  inp.placeholder = 'Add note…';
+  inp.onblur = () => onBlur(inp.value.trim());
+  inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); };
+  return inp;
+}
+
+function makeLinkCell(link, editable, onChange) {
+  const wrap = document.createElement('div');
+  wrap.className = 'link-cell';
+
+  if (editable) {
+    const inp = document.createElement('input');
+    inp.type = 'url';
+    inp.className = 'inline-input';
+    inp.value = link || '';
+    inp.placeholder = 'Paste URL…';
+    inp.onblur = () => onChange(inp.value.trim());
+    inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); };
+    wrap.appendChild(inp);
+
+    if (link) {
+      const a = document.createElement('a');
+      a.href = link;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.className = 'btn-link';
+      a.textContent = '↗';
+      a.title = 'Open link';
+      wrap.appendChild(a);
+    }
+  } else {
+    if (link) {
+      const a = document.createElement('a');
+      a.href = link;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.className = 'btn-link';
+      a.textContent = 'Download / Preview';
+      wrap.appendChild(a);
+    } else {
+      wrap.innerHTML = '<span class="empty-dash">—</span>';
+    }
+  }
+
+  return wrap;
+}
+
+// ── SECTION BUILDER ───────────────────────────────────────────────────────────
+function makeSec(title, count, note) {
+  const sec = document.createElement('div');
+  sec.className = 'section';
+
+  const hdr = document.createElement('div');
+  hdr.className = 'section-header';
+
+  const t = document.createElement('span');
+  t.className = 'section-title';
+  t.textContent = title;
+  hdr.appendChild(t);
+
+  if (count) {
+    const c = document.createElement('span');
+    c.className = 'section-count';
+    c.textContent = count;
+    hdr.appendChild(c);
+  }
+
+  if (note) {
+    const n = document.createElement('span');
+    n.className = 'section-note';
+    n.textContent = note;
+    hdr.appendChild(n);
+  }
+
+  sec.appendChild(hdr);
+  return sec;
+}
+
+// ── DROPDOWN ──────────────────────────────────────────────────────────────────
+function openDropdown(e, currentStatus, onSelect) {
+  e.stopPropagation();
+  const dd = document.getElementById('status-dropdown');
+  const overlay = document.getElementById('dropdown-overlay');
+
+  dd.innerHTML = '';
+  STATUSES.forEach(s => {
+    const opt = document.createElement('div');
+    opt.className = 'status-option';
+    const dot = document.createElement('span');
+    dot.className = 'status-dot';
+    dot.style.background = STATUS_META[s].color;
+    opt.appendChild(dot);
+    opt.appendChild(document.createTextNode(s));
+    if (s === currentStatus) opt.style.background = 'var(--surface3)';
+    opt.onclick = (ev) => {
+      ev.stopPropagation();
+      onSelect(s);
+      closeDropdown();
+    };
+    dd.appendChild(opt);
+  });
+
+  // position near click
+  const rect = e.target.getBoundingClientRect();
+  const ddW = 180, ddH = STATUSES.length * 38 + 12;
+  let top = rect.bottom + 6;
+  let left = rect.left;
+  if (left + ddW > window.innerWidth - 8) left = window.innerWidth - ddW - 8;
+  if (top + ddH > window.innerHeight - 8) top = rect.top - ddH - 6;
+  dd.style.top = top + 'px';
+  dd.style.left = left + 'px';
+
+  overlay.style.display = 'block';
+  dd.style.display = 'block';
+}
+
+function closeDropdown() {
+  document.getElementById('status-dropdown').style.display = 'none';
+  document.getElementById('dropdown-overlay').style.display = 'none';
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') {
+    doLogin();
+  }
+  if (e.key === 'Escape') closeDropdown();
+});
+
+// ── BOOT ─────────────────────────────────────────────────────────────────────
+loadData();
+if (checkSession()) {
+  showApp();
+}
+</script>
+</body>
+</html>
